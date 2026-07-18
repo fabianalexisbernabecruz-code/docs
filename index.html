@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
         /* ═══════════════════════════════════════════════
-           DESIGN SYSTEM — Futuristic Sci-Fi / Cyber Mono
+           DESIGN SYSTEM — Futuristic Sci-Fi / Cyber Mono GOLD Edition
            ═══════════════════════════════════════════════ */
         :root {
             --bg-primary: #000000;
@@ -23,15 +23,15 @@
             --bg-card-hover: #121212;
             --bg-input: #040404;
             --border-subtle: #1a1a1a;
-            --border-focus: #00e5ff;
+            --border-focus: #ffaa00;
             --text-primary: #f0f2f5;
             --text-secondary: #a0a5b0;
             --text-muted: #505560;
             
-            /* Neon Hologram Colors */
-            --accent-primary: #00e5ff;
-            --accent-primary-glow: rgba(0, 229, 255, 0.2);
-            --accent-secondary: #ff007f;
+            /* Neon Gold Hologram Colors */
+            --accent-primary: #ffaa00;
+            --accent-primary-glow: rgba(255, 170, 0, 0.2);
+            --accent-secondary: #ff6600;
             --accent-success: #00ff66;
             --accent-success-bg: rgba(0, 255, 102, 0.05);
             --accent-warning: #ffaa00;
@@ -39,9 +39,9 @@
             --accent-danger: #ff0033;
             --accent-danger-bg: rgba(255, 0, 51, 0.05);
             
-            --gradient-hero: linear-gradient(180deg, #00e5ff 0%, #0088cc 100%);
+            --gradient-hero: linear-gradient(180deg, #ffc837 0%, #ff8008 100%);
             --gradient-card: linear-gradient(180deg, #0c0c0c 0%, #050505 100%);
-            --gradient-glow: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.08) 0%, transparent 75%);
+            --gradient-glow: radial-gradient(circle at 50% 0%, rgba(255, 170, 0, 0.08) 0%, transparent 75%);
             
             --radius-sm: 4px;
             --radius-md: 8px;
@@ -66,8 +66,8 @@
             line-height: 1.6;
             overflow-x: hidden;
             background-image: 
-                linear-gradient(rgba(0, 229, 255, 0.007) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 229, 255, 0.007) 1px, transparent 1px);
+                linear-gradient(rgba(255, 170, 0, 0.007) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 170, 0, 0.007) 1px, transparent 1px);
             background-size: 30px 30px;
         }
 
@@ -105,22 +105,12 @@
             color: #ffffff;
             letter-spacing: 0.1em;
             line-height: 1.2;
-            text-shadow: 0 0 10px var(--accent-primary-glow), 0 0 20px rgba(0, 229, 255, 0.1);
+            text-shadow: 0 0 10px var(--accent-primary-glow), 0 0 20px rgba(255, 170, 0, 0.1);
         }
 
         .app-logo span {
             color: var(--accent-primary);
             text-shadow: 0 0 12px var(--accent-primary);
-        }
-
-        .app-subtitle {
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.25em;
-            margin-top: 6px;
-            opacity: 0.8;
         }
 
         /* Cyberpunk database status bar */
@@ -142,7 +132,7 @@
 
         .db-status-bar.linked {
             border-left-color: var(--accent-primary);
-            box-shadow: 0 0 10px rgba(0, 229, 255, 0.05);
+            box-shadow: 0 0 10px rgba(255, 170, 0, 0.05);
         }
 
         .db-info {
@@ -184,6 +174,7 @@
             border: 1px solid var(--border-subtle);
             color: var(--text-secondary);
             background: rgba(255,255,255,0.02);
+            font-family: var(--font-mono);
         }
 
         .db-unlink-btn {
@@ -222,6 +213,7 @@
             text-align: center;
             position: relative;
             overflow: hidden;
+            transition: all var(--transition-base);
         }
 
         .stat-card::after {
@@ -229,6 +221,11 @@
             position: absolute;
             top: 0; left: 0; width: 4px; height: 4px;
             background: var(--border-subtle);
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(255, 170, 0, 0.05);
         }
 
         .stat-value {
@@ -252,7 +249,7 @@
            ═══════════════════════════════════════════════ */
         .search-section { margin-bottom: 24px; }
 
-        .search-box { position: relative; }
+        .search-box { position: relative; display: flex; align-items: center; }
 
         .search-input {
             width: 100%;
@@ -271,23 +268,23 @@
 
         .search-input:focus {
             border-color: var(--border-focus);
-            box-shadow: 0 0 12px rgba(0, 229, 255, 0.1);
+            box-shadow: 0 0 12px rgba(255, 170, 0, 0.1);
         }
 
         .search-icon {
             position: absolute;
-            left: 18px; top: 50%;
-            transform: translateY(-50%);
+            left: 18px;
             font-size: 1rem;
             color: var(--text-muted);
+            pointer-events: none;
+            transition: color var(--transition-fast);
         }
 
         .search-input:focus ~ .search-icon { color: var(--accent-primary); }
 
         .search-btn {
             position: absolute;
-            right: 6px; top: 50%;
-            transform: translateY(-50%);
+            right: 6px;
             padding: 10px 22px;
             font-family: var(--font-mono);
             font-size: 0.8rem;
@@ -320,6 +317,8 @@
             animation: spin 0.6s linear infinite;
             vertical-align: middle;
         }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .lang-selector {
             display: flex;
@@ -381,13 +380,6 @@
         }
 
         .result-word { font-size: 1.35rem; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; }
-
-        .result-phonetic {
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
-            color: var(--accent-primary);
-            margin-left: 10px;
-        }
 
         .result-badges {
             display: flex;
@@ -555,7 +547,7 @@
         .section-title .count {
             font-size: 0.75rem;
             color: var(--accent-primary);
-            background: rgba(0, 229, 255, 0.05);
+            background: rgba(255, 170, 0, 0.05);
             padding: 2px 10px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--accent-primary-glow);
@@ -685,7 +677,7 @@
         .toolbar-btn:hover {
             border-color: var(--border-focus);
             color: var(--text-primary);
-            box-shadow: 0 0 8px rgba(0, 229, 255, 0.05);
+            box-shadow: 0 0 8px rgba(255, 170, 0, 0.05);
         }
 
         .toolbar-btn.primary {
@@ -724,9 +716,9 @@
             text-transform: uppercase;
         }
 
-        .toast.success { background: #002200; border-color: var(--accent-success); color: var(--accent-success); }
+        .toast.success { background: #221c00; border-color: var(--accent-success); color: var(--accent-success); }
         .toast.error { background: #220000; border-color: var(--accent-danger); color: var(--accent-danger); }
-        .toast.info { background: #001122; border-color: var(--accent-primary); color: var(--accent-primary); }
+        .toast.info { background: #111100; border-color: var(--accent-primary); color: var(--accent-primary); }
         .toast.warning { background: #221100; border-color: var(--accent-warning); color: var(--accent-warning); }
 
         .modal-overlay {
@@ -815,7 +807,7 @@
             box-shadow: 0 0 10px rgba(255, 0, 51, 0.2);
         }
 
-        .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+        .empty-state { text-align: center; padding: 48px 20px; font-family: var(--font-mono); color: var(--text-muted); }
         .empty-state-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.2; }
 
         .hidden-input { display: none; }
@@ -859,7 +851,7 @@
     <!-- Delete Modal -->
     <div class="modal-overlay" id="deleteModal">
         <div class="modal">
-            <div class="modal-title">🗑️ Eliminar palabra</div>
+            <div class="modal-title">Eliminar palabra</div>
             <div class="modal-text">¿Estás seguro de que quieres eliminar "<strong id="deleteWordName"></strong>"?</div>
             <div class="modal-actions">
                 <button class="modal-btn" onclick="closeDeleteModal()">Cancelar</button>
@@ -871,7 +863,7 @@
     <!-- Unlink Modal -->
     <div class="modal-overlay" id="unlinkModal">
         <div class="modal">
-            <div class="modal-title">⚠️ Desvincular Base de Datos</div>
+            <div class="modal-title">Desvincular Base de Datos</div>
             <div class="modal-text">
                 Esto desactivará la vinculación del archivo CSV local y <strong>vaciará el glosario cargado</strong> en la aplicación. Tu archivo original en Google Drive no será modificado.
             </div>
@@ -885,11 +877,11 @@
     <!-- Import Modal -->
     <div class="modal-overlay" id="importModal">
         <div class="modal warning">
-            <div class="modal-title">📥 Importar CSV de Colab</div>
+            <div class="modal-title">Importar CSV de Colab</div>
             <div class="modal-text">Selecciona el tipo de CSV para que se mapeen las columnas exactamente:</div>
             <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
-                <button class="toolbar-btn" onclick="triggerImport('english')" style="justify-content:center;">🇬🇧 Glosario Bilingüe (GLOSARIO_BILINGUE_FULL.csv)</button>
-                <button class="toolbar-btn" onclick="triggerImport('spanish')" style="justify-content:center;">🇪🇸 Glosario Español (GLOSARIO GLOBAL.csv)</button>
+                <button class="toolbar-btn" onclick="triggerImport('english')" style="justify-content:center;">Glosario Bilingüe (EN/ES) (GLOSARIO_BILINGUE_FULL.csv)</button>
+                <button class="toolbar-btn" onclick="triggerImport('spanish')" style="justify-content:center;">Glosario Español (ES) (GLOSARIO GLOBAL.csv)</button>
             </div>
             <div class="modal-actions">
                 <button class="modal-btn" onclick="closeImportModal()">Cancelar</button>
@@ -903,7 +895,6 @@
     <div class="app-container">
         <header class="app-header">
             <div class="app-logo">[ VOCABULARIO <span>//</span> ]</div>
-            <div class="app-subtitle">Terminal personal de aprendizaje</div>
         </header>
 
         <!-- CSV status indicator -->
@@ -936,28 +927,28 @@
         <div class="search-section">
             <div class="search-box">
                 <input type="text" class="search-input" id="searchInput" placeholder="Escribe una palabra..." autocomplete="off" autofocus>
-                <span class="search-icon">🔍</span>
+                <span class="search-icon">&gt;</span>
                 <button class="search-btn" id="searchBtn" onclick="handleSearch()">Buscar</button>
             </div>
             <div class="lang-selector">
-                <button class="lang-chip active" data-lang="en" onclick="setLang('en')">🇬🇧 English</button>
-                <button class="lang-chip" data-lang="es" onclick="setLang('es')">🇪🇸 Español</button>
-                <button class="lang-chip" data-lang="auto" onclick="setLang('auto')">🔄 Auto</button>
+                <button class="lang-chip active" data-lang="en" onclick="setLang('en')">English</button>
+                <button class="lang-chip" data-lang="es" onclick="setLang('es')">Español</button>
+                <button class="lang-chip" data-lang="auto" onclick="setLang('auto')">Auto</button>
             </div>
         </div>
 
         <div id="resultArea"></div>
 
         <div class="toolbar">
-            <button class="toolbar-btn primary" onclick="exportAnki()">📤 Exportar para Anki</button>
-            <button class="toolbar-btn" onclick="downloadCSV()">💾 Descargar CSV</button>
-            <button class="toolbar-btn" onclick="openImportModal()">📥 Cargar CSV de Colab</button>
-            <button class="toolbar-btn" onclick="exportJSON()">🔧 Backup JSON</button>
-            <button class="toolbar-btn" onclick="document.getElementById('jsonImportInput').click()">📂 Restaurar JSON</button>
+            <button class="toolbar-btn primary" onclick="exportAnki()">Exportar para Anki</button>
+            <button class="toolbar-btn" onclick="downloadCSV()">Descargar CSV</button>
+            <button class="toolbar-btn" onclick="openImportModal()">Cargar CSV de Colab</button>
+            <button class="toolbar-btn" onclick="exportJSON()">Backup JSON</button>
+            <button class="toolbar-btn" onclick="document.getElementById('jsonImportInput').click()">Restaurar JSON</button>
         </div>
 
         <div class="section-title">
-            📚 Mi Glosario <span class="count" id="listCount">0</span>
+            Mi Glosario <span class="count" id="listCount">0</span>
         </div>
 
         <div class="filter-bar">
@@ -967,8 +958,8 @@
             </select>
             <select class="filter-select" id="filterLang" onchange="renderWordList()">
                 <option value="">Todos los idiomas</option>
-                <option value="en">🇬🇧 English</option>
-                <option value="es">🇪🇸 Español</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
             </select>
         </div>
 
@@ -1024,14 +1015,14 @@
                 searchCount: words[existing].searchCount || 1,
                 updatedAt: Date.now()
             };
-            showToast('✏️ Palabra actualizada', 'info');
+            showToast('Palabra actualizada', 'info');
         } else {
             entry.searchCount = 1;
             entry.createdAt = Date.now();
             entry.updatedAt = Date.now();
             entry.id = genId();
             words.unshift(entry);
-            showToast('✅ Palabra guardada', 'success');
+            showToast('Palabra guardada', 'success');
         }
 
         saveWords(words);
@@ -1043,7 +1034,7 @@
         words = words.filter(w => w.id !== id);
         saveWords(words);
         renderWordList();
-        showToast('🗑️ Palabra eliminada', 'warning');
+        showToast('Palabra eliminada', 'warning');
     }
 
     function incrementSearch(word, lang) {
@@ -1072,7 +1063,7 @@
        ═══════════════════════════════════════════════════════ */
     async function linkCSVFile() {
         if (!('showSaveFilePicker' in window)) {
-            showToast('📥 En este dispositivo usa Descargar/Cargar CSV', 'info');
+            showToast('En este dispositivo usa Descargar/Cargar CSV', 'info');
             return;
         }
 
@@ -1091,10 +1082,10 @@
 
             await autoSaveCSV(getWords());
             updateUnlinkVisibility();
-            showToast(`📁 CSV vinculado: ${csvFileHandle.name}`, 'success');
+            showToast(`CSV vinculado: ${csvFileHandle.name}`, 'success');
         } catch (err) {
             if (err.name !== 'AbortError') {
-                showToast('❌ Error vinculando archivo', 'error');
+                showToast('Error vinculando archivo', 'error');
             }
         }
     }
@@ -1152,11 +1143,11 @@
 
     function downloadCSV() {
         const words = getWords();
-        if (words.length === 0) { showToast('📭 No hay palabras', 'warning'); return; }
+        if (words.length === 0) { showToast('No hay palabras', 'warning'); return; }
         const csv = buildCSVContent(words);
         const filename = dbType === 'spanish' ? 'GLOSARIO GLOBAL.csv' : 'GLOSARIO_BILINGUE_FULL.csv';
         downloadFile('\uFEFF' + csv, filename, 'text/csv;charset=utf-8');
-        showToast(`💾 ${words.length} palabras descargadas`, 'success');
+        showToast(`${words.length} palabras descargadas`, 'success');
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -1196,7 +1187,7 @@
         updateTagFilter();
         renderWordList();
         closeUnlinkModal();
-        showToast('🗑️ Base de datos desvinculada y vaciada', 'warning');
+        showToast('Base de datos desvinculada y vaciada', 'warning');
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -1557,45 +1548,61 @@
         }
 
         try {
-            if (dbType === 'spanish') {
-                const searchRes = await searchSpanishDictionaries(word);
-                let definitionText = '';
-                let source = 'Manual';
+            let definitionText = '';
+            let source = 'Manual';
 
+            if (lang === 'es') {
+                const searchRes = await searchSpanishDictionaries(word);
                 if (searchRes) {
                     definitionText = searchRes.text;
                     source = searchRes.source;
                 }
-
-                const entry = { word, lang: 'es', definitionText, tag: getLastTag(), source };
-                showResult(entry, false);
             } else {
                 const searchRes = await searchEnglishDictionaries(word);
-                let definitionText = '';
-                let source = 'Manual';
-
                 if (searchRes) {
                     definitionText = searchRes.text;
                     source = searchRes.source;
                 }
+            }
 
-                const translatedWord = await translate(word, 'en', 'es');
-                let translatedDef = '';
-                if (definitionText) {
-                    translatedDef = await translate(definitionText.substring(0, 350), 'en', 'es');
+            if (dbType === 'spanish') {
+                const entry = { word, lang, definitionText, tag: getLastTag(), source };
+                showResult(entry, false);
+            } else {
+                // dbType === 'english'
+                let entry;
+                if (lang === 'en') {
+                    const translatedWord = await translate(word, 'en', 'es');
+                    let translatedDef = '';
+                    if (definitionText) {
+                        translatedDef = await translate(definitionText.substring(0, 350), 'en', 'es');
+                    }
+                    entry = {
+                        word, lang: 'en', definitionText,
+                        translatedWord: translatedWord || '',
+                        translatedDef: translatedDef || '',
+                        tag: getLastTag(), source
+                    };
+                } else {
+                    // lang === 'es'
+                    const translatedWord = await translate(word, 'es', 'en');
+                    let translatedDef = '';
+                    if (definitionText) {
+                        translatedDef = await translate(definitionText.substring(0, 350), 'es', 'en');
+                    }
+                    entry = {
+                        word: translatedWord || '',
+                        lang: 'es',
+                        definitionText: translatedDef || '',
+                        translatedWord: word,
+                        translatedDef: definitionText,
+                        tag: getLastTag(), source
+                    };
                 }
-
-                const entry = {
-                    word, lang: 'en', definitionText,
-                    translatedWord: translatedWord || '',
-                    translatedDef: translatedDef || '',
-                    tag: getLastTag(), source
-                };
-
                 showResult(entry, false);
             }
         } catch (err) {
-            showToast('❌ Error al buscar definición', 'error');
+            showToast('Error al buscar definición', 'error');
             console.error(err);
         }
 
@@ -1650,9 +1657,9 @@
 
         innerHTML += `
                 <div class="result-actions">
-                    <input type="text" class="tag-input" id="resultTag" value="${esc(entry.tag || '')}" placeholder="📎 Etiqueta (ej: Libro, Tema...)">
+                    <input type="text" class="tag-input" id="resultTag" value="${esc(entry.tag || '')}" placeholder="Etiqueta (ej: Libro, Tema...)">
                     <button class="action-btn btn-save ${alreadySaved ? 'saved' : ''}" id="saveBtn" onclick="saveCurrentResult()">
-                        ${alreadySaved ? '✅ Actualizado' : '💾 Guardar'}
+                        ${alreadySaved ? 'Actualizado' : 'Guardar'}
                     </button>
                 </div>
             </div>
@@ -1678,7 +1685,7 @@
         addWord(entry);
         const saveBtn = document.getElementById('saveBtn');
         saveBtn.classList.add('saved');
-        saveBtn.innerHTML = '✅ Guardado';
+        saveBtn.innerHTML = 'Guardado';
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -1702,7 +1709,7 @@
         document.getElementById('listCount').textContent = words.length;
 
         if (words.length === 0) {
-            list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📖</div><div class="empty-state-text">${filterText || filterTag || filterLang ? 'No se encontraron palabras.' : 'Tu glosario está vacío.'}</div></div>`;
+            list.innerHTML = `<div class="empty-state"><div class="empty-state-text">${filterText || filterTag || filterLang ? 'No se encontraron palabras.' : 'Tu glosario está vacío.'}</div></div>`;
             document.getElementById('pagination').innerHTML = '';
             return;
         }
@@ -1715,13 +1722,13 @@
         list.innerHTML = page.map(w => `
             <div class="word-item" onclick="showWordDetail('${w.id}')">
                 <div class="word-item-text">
-                    <div class="word-item-word">${w.lang === 'en' ? '🇬🇧' : '🇪🇸'} ${esc(w.word)}</div>
+                    <div class="word-item-word">${w.lang === 'en' ? '[EN]' : '[ES]'} ${esc(w.word)}</div>
                     <div class="word-item-translation">${esc(w.translatedWord || w.definitionText?.substring(0, 70) || '—')}</div>
                 </div>
                 <div class="word-item-meta">
                     ${w.tag ? `<span class="word-item-tag">${esc(w.tag)}</span>` : ''}
                     <span class="word-item-count">×${w.searchCount || 1}</span>
-                    <button class="word-item-delete" onclick="event.stopPropagation();openDeleteModal('${w.id}','${esc(w.word)}')" title="Eliminar">🗑️</button>
+                    <button class="word-item-delete" onclick="event.stopPropagation();openDeleteModal('${w.id}','${esc(w.word)}')" title="Eliminar">×</button>
                 </div>
             </div>
         `).join('');
@@ -1746,7 +1753,7 @@
        ═══════════════════════════════════════════════════════ */
     function exportAnki() {
         const words = getWords();
-        if (words.length === 0) { showToast('📭 No hay palabras', 'warning'); return; }
+        if (words.length === 0) { showToast('No hay palabras', 'warning'); return; }
 
         let headers = [];
         let rows = [];
@@ -1773,13 +1780,13 @@
 
         const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
         downloadFile('\uFEFF' + csvContent, `Vocabulario_Anki_${dateStr()}.csv`, 'text/csv;charset=utf-8');
-        showToast(`📤 ${words.length} tarjetas exportadas en CSV para Anki`, 'success');
+        showToast(`${words.length} tarjetas exportadas en CSV para Anki`, 'success');
     }
 
     function exportJSON() {
         const words = getWords();
         downloadFile(JSON.stringify(words, null, 2), `Vocabulario_backup_${dateStr()}.json`, 'application/json');
-        showToast(`🔧 Backup (${words.length} palabras)`, 'success');
+        showToast(`Backup (${words.length} palabras)`, 'success');
     }
 
     document.getElementById('jsonImportInput').addEventListener('change', function(e) {
@@ -1802,8 +1809,8 @@
                 }
                 saveWords(existing);
                 renderWordList();
-                showToast(`📂 ${added} palabras restauradas`, 'success');
-            } catch { showToast('❌ Error leyendo JSON', 'error'); }
+                showToast(`${added} palabras restauradas`, 'success');
+            } catch { showToast('Error leyendo JSON', 'error'); }
         };
         reader.readAsText(file);
         e.target.value = '';
@@ -1894,10 +1901,10 @@
 
                 saveWords(existing);
                 renderWordList();
-                showToast(`📥 ${added} palabras cargadas`, 'success');
+                showToast(`${added} palabras cargadas`, 'success');
             } catch (err) {
                 console.error(err);
-                showToast('❌ Error leyendo CSV: ' + err.message, 'error');
+                showToast('Error leyendo CSV: ' + err.message, 'error');
             }
         };
         reader.readAsText(file, 'utf-8');
