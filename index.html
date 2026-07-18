@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Buscador de vocabulario bilingüe compatible con tus CSV de Colab y exportación a Anki.">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>Vocabulario — Terminal Personal</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════
+           DESIGN SYSTEM — Futuristic Sci-Fi / Cyber Mono
+           ═══════════════════════════════════════════════ */
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #050505;
+            --bg-card: #0c0c0c;
+            --bg-card-hover: #121212;
+            --bg-input: #040404;
+            --border-subtle: #1a1a1a;
+            --border-focus: #00e5ff;
+            --text-primary: #f0f2f5;
+            --text-secondary: #a0a5b0;
+            --text-muted: #505560;
+            
+            /* Neon Hologram Colors */
+            --accent-primary: #00e5ff;
+            --accent-primary-glow: rgba(0, 229, 255, 0.2);
+            --accent-secondary: #ff007f;
+            --accent-success: #00ff66;
+            --accent-success-bg: rgba(0, 255, 102, 0.05);
+            --accent-warning: #ffaa00;
+            --accent-warning-bg: rgba(255, 170, 0, 0.05);
+            --accent-danger: #ff0033;
+            --accent-danger-bg: rgba(255, 0, 51, 0.05);
+            
+            --gradient-hero: linear-gradient(180deg, #00e5ff 0%, #0088cc 100%);
+            --gradient-card: linear-gradient(180deg, #0c0c0c 0%, #050505 100%);
+            --gradient-glow: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.08) 0%, transparent 75%);
+            
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition-fast: 120ms ease;
+            --transition-base: 200ms ease;
+            
+            --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+        }
+
+        /* ═══════════════════════════════════════════════
+           RESET & BASE
+           ═══════════════════════════════════════════════ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 229, 255, 0.007) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.007) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 500px;
+            background: var(--gradient-glow);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 24px 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ═══════════════════════════════════════════════
+           HEADER
+           ═══════════════════════════════════════════════ */
+        .app-header {
+            text-align: center;
+            padding: 16px 0 24px;
+            position: relative;
+        }
+
+        .app-logo {
+            font-family: var(--font-mono);
+            font-size: 2.2rem;
+            font-weight: 400;
+            color: #ffffff;
+            letter-spacing: 0.1em;
+            line-height: 1.2;
+            text-shadow: 0 0 10px var(--accent-primary-glow), 0 0 20px rgba(0, 229, 255, 0.1);
+        }
+
+        .app-logo span {
+            color: var(--accent-primary);
+            text-shadow: 0 0 12px var(--accent-primary);
+        }
+
+        .app-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            margin-top: 6px;
+            opacity: 0.8;
+        }
+
+        /* Cyberpunk database status bar */
+        .db-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--accent-warning);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-base);
+        }
+
+        .db-status-bar.linked {
+            border-left-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.05);
+        }
+
+        .db-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .db-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent-warning);
+            box-shadow: 0 0 8px var(--accent-warning);
+            animation: pulse 2s infinite;
+        }
+
+        .db-dot.linked {
+            background: var(--accent-primary);
+            box-shadow: 0 0 8px var(--accent-primary);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        .db-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .db-type-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.02);
+        }
+
+        .db-unlink-btn {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            background: transparent;
+            border: 1px solid rgba(255, 0, 51, 0.4);
+            color: var(--accent-danger);
+            padding: 2px 8px;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .db-unlink-btn:hover {
+            background: var(--accent-danger-bg);
+            border-color: var(--accent-danger);
+            box-shadow: 0 0 8px var(--accent-danger-bg);
+        }
+
+        /* ═══════════════════════════════════════════════
+           STATS BAR
+           ═══════════════════════════════════════════════ */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 16px 12px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 4px;
+            background: var(--border-subtle);
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.6rem;
+            font-weight: 400;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 4px;
+        }
+
+        /* ═══════════════════════════════════════════════
+           SEARCH SECTION
+           ═══════════════════════════════════════════════ */
+        .search-section { margin-bottom: 24px; }
+
+        .search-box { position: relative; }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 120px 16px 48px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            outline: none;
+            transition: all var(--transition-base);
+        }
+
+        .search-input::placeholder { color: var(--text-muted); }
+
+        .search-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        .search-input:focus ~ .search-icon { color: var(--accent-primary); }
+
+        .search-btn {
+            position: absolute;
+            right: 6px; top: 50%;
+            transform: translateY(-50%);
+            padding: 10px 22px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all var(--transition-fast);
+        }
+
+        .search-btn:hover {
+            background: #ffffff;
+            box-shadow: 0 0 10px var(--accent-primary-glow);
+        }
+
+        .search-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .search-btn.loading { pointer-events: none; }
+
+        .search-btn.loading::after {
+            content: '';
+            display: inline-block;
+            width: 12px; height: 12px;
+            border: 2px solid rgba(0,0,0,0.2);
+            border-top-color: black;
+            border-radius: 50%;
+            margin-left: 6px;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+        }
+
+        .lang-selector {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+
+        .lang-chip {
+            padding: 6px 18px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            background: var(--bg-glass);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .lang-chip:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .lang-chip.active {
+            background: transparent;
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary-glow);
+        }
+
+        /* ═══════════════════════════════════════════════
+           RESULT CARD
+           ═══════════════════════════════════════════════ */
+        .result-card {
+            background: var(--gradient-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+        }
+
+        .result-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .result-word { font-size: 1.35rem; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; }
+
+        .result-phonetic {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            margin-left: 10px;
+        }
+
+        .result-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-badge {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            padding: 3px 10px;
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            text-transform: uppercase;
+        }
+
+        .result-badge.source {
+            color: var(--accent-primary);
+            border-color: var(--accent-primary-glow);
+        }
+
+        .result-body { padding: 20px; }
+
+        .definition-group { margin-bottom: 16px; }
+        .definition-group:last-child { margin-bottom: 0; }
+
+        .part-of-speech {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--accent-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+
+        .definition-item {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 4px 0 4px 16px;
+            position: relative;
+        }
+
+        .definition-item::before {
+            content: '>';
+            position: absolute;
+            left: 0; top: 4px;
+            font-family: var(--font-mono);
+            color: var(--accent-primary);
+            font-size: 0.85rem;
+        }
+
+        .definition-example {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 4px;
+            padding-left: 12px;
+            border-left: 1px dashed var(--border-subtle);
+        }
+
+        /* Bilingual translation panel */
+        .translation-panel {
+            padding: 20px;
+            background: rgba(255,255,255,0.005);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .translation-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .translation-field label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .translation-value {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            width: 100%;
+            outline: none;
+            font-family: inherit;
+            transition: border-color var(--transition-fast);
+        }
+
+        .translation-value:focus {
+            border-color: var(--border-focus);
+        }
+
+        .result-actions {
+            padding: 16px 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .tag-input {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            outline: none;
+            font-family: var(--font-mono);
+        }
+
+        .tag-input:focus { border-color: var(--border-focus); }
+        .tag-input::placeholder { color: var(--text-muted); }
+
+        .action-btn {
+            padding: 10px 22px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+        }
+
+        .btn-save { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--bg-primary); }
+        .btn-save:hover { background: #ffffff; border-color: #ffffff; }
+        .btn-save.saved {
+            background: transparent;
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        /* ═══════════════════════════════════════════════
+           GLOSSARY VIEW
+           ═══════════════════════════════════════════════ */
+        .section-title {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: #ffffff;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .section-title .count {
+            font-size: 0.75rem;
+            color: var(--accent-primary);
+            background: rgba(0, 229, 255, 0.05);
+            padding: 2px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--accent-primary-glow);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input, .filter-select {
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .filter-input { flex: 1; min-width: 150px; }
+        .filter-select {
+            font-family: var(--font-mono);
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a0a5b0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        .filter-input:focus, .filter-select:focus { border-color: var(--border-focus); }
+        .filter-input::placeholder { color: var(--text-muted); }
+
+        .word-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .word-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .word-item:hover {
+            border-color: var(--border-focus);
+            background: var(--bg-card-hover);
+            transform: translateY(-1px);
+        }
+
+        .word-item-text { flex: 1; }
+        .word-item-word { font-weight: 600; font-size: 0.95rem; color: #ffffff; }
+        .word-item-translation { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+
+        .word-item-meta { display: flex; align-items: center; gap: 10px; }
+
+        .word-item-tag {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .word-item-count {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--accent-primary);
+        }
+
+        .word-item-delete {
+            width: 28px; height: 28px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: all var(--transition-fast);
+            opacity: 0;
+        }
+
+        .word-item:hover .word-item-delete { opacity: 1; }
+        .word-item-delete:hover { border-color: rgba(255,0,51,0.2); background: var(--accent-danger-bg); color: var(--accent-danger); }
+
+        /* ═══════════════════════════════════════════════
+           TOOLBAR
+           ═══════════════════════════════════════════════ */
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-btn {
+            padding: 12px 20px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+        }
+
+        .toolbar-btn:hover {
+            border-color: var(--border-focus);
+            color: var(--text-primary);
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.05);
+        }
+
+        .toolbar-btn.primary {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        .toolbar-btn.primary:hover { background: #ffffff; border-color: #ffffff; }
+
+        /* ═══════════════════════════════════════════════
+           TOASTS & MODALS
+           ═══════════════════════════════════════════════ */
+        .toast-container {
+            position: fixed;
+            top: 16px; right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 14px 22px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #ffffff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 360px;
+            border: 1px solid rgba(255,255,255,0.05);
+            text-transform: uppercase;
+        }
+
+        .toast.success { background: #002200; border-color: var(--accent-success); color: var(--accent-success); }
+        .toast.error { background: #220000; border-color: var(--accent-danger); color: var(--accent-danger); }
+        .toast.info { background: #001122; border-color: var(--accent-primary); color: var(--accent-primary); }
+        .toast.warning { background: #221100; border-color: var(--accent-warning); color: var(--accent-warning); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 32px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+            position: relative;
+        }
+
+        .modal::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: var(--accent-danger);
+        }
+
+        .modal.warning::before {
+            background: var(--accent-warning);
+        }
+
+        .modal-title {
+            font-family: var(--font-mono);
+            font-size: 1.15rem;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .modal-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 10px 22px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .modal-btn:hover { border-color: var(--border-focus); color: #ffffff; }
+
+        .modal-btn.danger {
+            background: var(--accent-danger);
+            border-color: var(--accent-danger);
+            color: #ffffff;
+        }
+
+        .modal-btn.danger:hover {
+            background: #ff3355;
+            border-color: #ff3355;
+            box-shadow: 0 0 10px rgba(255, 0, 51, 0.2);
+        }
+
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+        .empty-state-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.2; }
+
+        .hidden-input { display: none; }
+
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
+        .pagination-btn {
+            padding: 8px 16px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .pagination-btn:hover:not(:disabled) { border-color: var(--border-focus); color: var(--text-primary); }
+        .pagination-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .pagination-info { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
+
+        @media (max-width: 480px) {
+            .app-container { padding: 16px 12px; }
+            .app-logo { font-size: 1.8rem; }
+            .search-input { padding: 14px 110px 14px 42px; font-size: 0.9rem; }
+            .search-btn { padding: 8px 14px; font-size: 0.75rem; }
+            .stats-bar { gap: 6px; }
+            .stat-card { padding: 12px 8px; }
+            .stat-value { font-size: 1.3rem; }
+            .result-header, .result-body { padding: 14px 16px; }
+            .result-actions { padding: 12px 16px; flex-wrap: wrap; }
+            .tag-input { min-width: 100%; }
+            .action-btn { flex: 1; justify-content: center; }
+            .toolbar { flex-direction: column; }
+            .toolbar-btn { justify-content: center; }
+            .word-item-delete { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Delete Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal">
+            <div class="modal-title">🗑️ Eliminar palabra</div>
+            <div class="modal-text">¿Estás seguro de que quieres eliminar "<strong id="deleteWordName"></strong>"?</div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="closeDeleteModal()">Cancelar</button>
+                <button class="modal-btn danger" id="confirmDeleteBtn">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unlink Modal -->
+    <div class="modal-overlay" id="unlinkModal">
+        <div class="modal">
+            <div class="modal-title">⚠️ Desvincular Base de Datos</div>
+            <div class="modal-text">
+                Esto desactivará la vinculación del archivo CSV local y <strong>vaciará el glosario cargado</strong> en la aplicación. Tu archivo original en Google Drive no será modificado.
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="closeUnlinkModal()">Cancelar</button>
+                <button class="modal-btn danger" onclick="confirmUnlink()">Confirmar Desvinculación</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal warning">
+            <div class="modal-title">📥 Importar CSV de Colab</div>
+            <div class="modal-text">Selecciona el tipo de CSV para que se mapeen las columnas exactamente:</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+                <button class="toolbar-btn" onclick="triggerImport('english')" style="justify-content:center;">🇬🇧 Glosario Bilingüe (GLOSARIO_BILINGUE_FULL.csv)</button>
+                <button class="toolbar-btn" onclick="triggerImport('spanish')" style="justify-content:center;">🇪🇸 Glosario Español (GLOSARIO GLOBAL.csv)</button>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="closeImportModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="csvFileInput" class="hidden-input">
+    <input type="file" id="jsonImportInput" class="hidden-input">
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="app-logo">[ VOCABULARIO <span>//</span> ]</div>
+            <div class="app-subtitle">Terminal personal de aprendizaje</div>
+        </header>
+
+        <!-- CSV status indicator -->
+        <div class="db-status-bar" id="dbStatusBar">
+            <div class="db-info" onclick="linkCSVFile()" style="cursor:pointer;" title="Haz clic para vincular tu archivo CSV local">
+                <span class="db-dot" id="dbDot"></span>
+                <span id="dbStatusText">Vincular CSV (Auto-guardado activo)</span>
+            </div>
+            <div class="db-controls">
+                <span class="db-type-badge" id="dbTypeBadge">Español</span>
+                <button class="db-unlink-btn" id="dbUnlinkBtn" onclick="openUnlinkModal()" style="display:none;">Desvincular</button>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Palabras</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statTags">0</div>
+                <div class="stat-label">Etiquetas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statSearches">0</div>
+                <div class="stat-label">Búsquedas</div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="Escribe una palabra..." autocomplete="off" autofocus>
+                <span class="search-icon">🔍</span>
+                <button class="search-btn" id="searchBtn" onclick="handleSearch()">Buscar</button>
+            </div>
+            <div class="lang-selector">
+                <button class="lang-chip active" data-lang="en" onclick="setLang('en')">🇬🇧 English</button>
+                <button class="lang-chip" data-lang="es" onclick="setLang('es')">🇪🇸 Español</button>
+                <button class="lang-chip" data-lang="auto" onclick="setLang('auto')">🔄 Auto</button>
+            </div>
+        </div>
+
+        <div id="resultArea"></div>
+
+        <div class="toolbar">
+            <button class="toolbar-btn primary" onclick="exportAnki()">📤 Exportar para Anki</button>
+            <button class="toolbar-btn" onclick="downloadCSV()">💾 Descargar CSV</button>
+            <button class="toolbar-btn" onclick="openImportModal()">📥 Cargar CSV de Colab</button>
+            <button class="toolbar-btn" onclick="exportJSON()">🔧 Backup JSON</button>
+            <button class="toolbar-btn" onclick="document.getElementById('jsonImportInput').click()">📂 Restaurar JSON</button>
+        </div>
+
+        <div class="section-title">
+            📚 Mi Glosario <span class="count" id="listCount">0</span>
+        </div>
+
+        <div class="filter-bar">
+            <input type="text" class="filter-input" id="filterInput" placeholder="Filtrar palabras..." oninput="renderWordList()">
+            <select class="filter-select" id="filterTag" onchange="renderWordList()">
+                <option value="">Todas las etiquetas</option>
+            </select>
+            <select class="filter-select" id="filterLang" onchange="renderWordList()">
+                <option value="">Todos los idiomas</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="es">🇪🇸 Español</option>
+            </select>
+        </div>
+
+        <div class="word-list" id="wordList"></div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <script>
+    /* ═══════════════════════════════════════════════════════
+       CONSTANTS & STATE
+       ═══════════════════════════════════════════════════════ */
+    const STORAGE_KEY = 'vocabulario_words';
+    const DB_TYPE_KEY = 'vocabulario_db_type';
+    const ITEMS_PER_PAGE = 20;
+
+    // Schemes:
+    // 1. 'spanish' -> columns: ['Palabra o frase', 'Significado', 'Etiqueta/Libro', 'Contador de búsquedas']
+    // 2. 'english' -> columns: ['Word (EN)', 'Word (ES)', 'Meaning (EN)', 'Meaning (ES)', 'Tag/Book', 'Search Count']
+    let dbType = localStorage.getItem(DB_TYPE_KEY) || 'spanish'; 
+    let currentLang = dbType === 'spanish' ? 'es' : 'en';
+    let currentPage = 1;
+    let importType = 'spanish';
+    let deleteTarget = null;
+    let csvFileHandle = null;
+
+    /* ═══════════════════════════════════════════════════════
+       LOAD / SAVE
+       ═══════════════════════════════════════════════════════ */
+    function getWords() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch { return []; }
+    }
+
+    function saveWords(words) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+        updateStats();
+        updateTagFilter();
+        updateUnlinkVisibility();
+        autoSaveCSV(words);
+    }
+
+    function addWord(entry) {
+        const words = getWords();
+        const existing = words.findIndex(w =>
+            w.word.toLowerCase() === entry.word.toLowerCase() && w.lang === entry.lang
+        );
+
+        if (existing >= 0) {
+            words[existing] = {
+                ...words[existing],
+                ...entry,
+                searchCount: words[existing].searchCount || 1,
+                updatedAt: Date.now()
+            };
+            showToast('✏️ Palabra actualizada', 'info');
+        } else {
+            entry.searchCount = 1;
+            entry.createdAt = Date.now();
+            entry.updatedAt = Date.now();
+            entry.id = genId();
+            words.unshift(entry);
+            showToast('✅ Palabra guardada', 'success');
+        }
+
+        saveWords(words);
+        renderWordList();
+    }
+
+    function deleteWord(id) {
+        let words = getWords();
+        words = words.filter(w => w.id !== id);
+        saveWords(words);
+        renderWordList();
+        showToast('🗑️ Palabra eliminada', 'warning');
+    }
+
+    function incrementSearch(word, lang) {
+        const words = getWords();
+        const w = words.find(x => x.word.toLowerCase() === word.toLowerCase() && x.lang === lang);
+        if (w) { w.searchCount = (w.searchCount || 0) + 1; saveWords(words); }
+    }
+
+    function genId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function setDbType(type) {
+        dbType = type;
+        localStorage.setItem(DB_TYPE_KEY, type);
+        document.getElementById('dbTypeBadge').textContent = type === 'spanish' ? 'Español' : 'Bilingüe (EN/ES)';
+        setLang(type === 'spanish' ? 'es' : 'en');
+        updateStats();
+        updateTagFilter();
+        updateUnlinkVisibility();
+        renderWordList();
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       FILE SYSTEM ACCESS API — Auto-save to CSV
+       ═══════════════════════════════════════════════════════ */
+    async function linkCSVFile() {
+        if (!('showSaveFilePicker' in window)) {
+            showToast('📥 En este dispositivo usa Descargar/Cargar CSV', 'info');
+            return;
+        }
+
+        try {
+            csvFileHandle = await window.showSaveFilePicker({
+                suggestedName: dbType === 'spanish' ? 'GLOSARIO GLOBAL.csv' : 'GLOSARIO_BILINGUE_FULL.csv',
+                types: [{ description: 'CSV File', accept: { 'text/csv': ['.csv'] } }]
+            });
+
+            const dot = document.getElementById('dbDot');
+            const text = document.getElementById('dbStatusText');
+            const bar = document.getElementById('dbStatusBar');
+            dot.classList.add('linked');
+            bar.classList.add('linked');
+            text.textContent = `Vínculo activo: ${csvFileHandle.name}`;
+
+            await autoSaveCSV(getWords());
+            updateUnlinkVisibility();
+            showToast(`📁 CSV vinculado: ${csvFileHandle.name}`, 'success');
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                showToast('❌ Error vinculando archivo', 'error');
+            }
+        }
+    }
+
+    async function autoSaveCSV(words) {
+        if (!csvFileHandle) return;
+
+        try {
+            const writable = await csvFileHandle.createWritable();
+            const csvContent = buildCSVContent(words);
+            await writable.write('\uFEFF' + csvContent);
+            await writable.close();
+        } catch (err) {
+            console.warn('Auto-save CSV failed:', err);
+            if (err.name === 'NotAllowedError') {
+                resetCSVFileHandleState();
+            }
+        }
+    }
+
+    function resetCSVFileHandleState() {
+        csvFileHandle = null;
+        const dot = document.getElementById('dbDot');
+        const text = document.getElementById('dbStatusText');
+        const bar = document.getElementById('dbStatusBar');
+        dot.classList.remove('linked');
+        bar.classList.remove('linked');
+        text.textContent = 'Vincular CSV (Auto-guardado activo)';
+        updateUnlinkVisibility();
+    }
+
+    function buildCSVContent(words) {
+        if (dbType === 'spanish') {
+            const headers = ['Palabra o frase', 'Significado', 'Etiqueta/Libro', 'Contador de búsquedas'];
+            const rows = words.map(w => [
+                csvEsc(w.word || ''),
+                csvEsc(w.definitionText || ''),
+                csvEsc(w.tag || ''),
+                w.searchCount || 0
+            ]);
+            return [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        } else {
+            const headers = ['Word (EN)', 'Word (ES)', 'Meaning (EN)', 'Meaning (ES)', 'Tag/Book', 'Search Count'];
+            const rows = words.map(w => [
+                csvEsc(w.word || ''),
+                csvEsc(w.translatedWord || ''),
+                csvEsc(w.definitionText || ''),
+                csvEsc(w.translatedDef || ''),
+                csvEsc(w.tag || ''),
+                w.searchCount || 0
+            ]);
+            return [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        }
+    }
+
+    function downloadCSV() {
+        const words = getWords();
+        if (words.length === 0) { showToast('📭 No hay palabras', 'warning'); return; }
+        const csv = buildCSVContent(words);
+        const filename = dbType === 'spanish' ? 'GLOSARIO GLOBAL.csv' : 'GLOSARIO_BILINGUE_FULL.csv';
+        downloadFile('\uFEFF' + csv, filename, 'text/csv;charset=utf-8');
+        showToast(`💾 ${words.length} palabras descargadas`, 'success');
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       UNLINK / RESET FUNCTIONALITY
+       ═══════════════════════════════════════════════════════ */
+    function updateUnlinkVisibility() {
+        const words = getWords();
+        const unlinkBtn = document.getElementById('dbUnlinkBtn');
+        if (words.length > 0 || csvFileHandle !== null) {
+            unlinkBtn.style.display = 'inline-block';
+        } else {
+            unlinkBtn.style.display = 'none';
+        }
+    }
+
+    function openUnlinkModal() {
+        document.getElementById('unlinkModal').classList.add('active');
+    }
+
+    function closeUnlinkModal() {
+        document.getElementById('unlinkModal').classList.remove('active');
+    }
+
+    function confirmUnlink() {
+        // Clear storage
+        localStorage.removeItem(STORAGE_KEY);
+        // Clear file system handle
+        resetCSVFileHandleState();
+        
+        // Reset states
+        currentPage = 1;
+        document.getElementById('resultArea').innerHTML = '';
+        document.getElementById('searchInput').value = '';
+        
+        // Refresh glossary list and stats
+        updateStats();
+        updateTagFilter();
+        renderWordList();
+        closeUnlinkModal();
+        showToast('🗑️ Base de datos desvinculada y vaciada', 'warning');
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       EXACT SCRAPING LOGIC FROM NOTEBOOKS (via CORS proxy)
+       ═══════════════════════════════════════════════════════ */
+    const PROXY = 'https://corsproxy.io/?url=';
+
+    async function fetchHTML(url) {
+        try {
+            const res = await fetch(PROXY + encodeURIComponent(url));
+            if (!res.ok) throw new Error('Proxy error');
+            const html = await res.text();
+            return new DOMParser().parseFromString(html, 'text/html');
+        } catch { return null; }
+    }
+
+    async function searchEnglishDictionaries(word) {
+        let resultText = '';
+        let sourceName = '';
+
+        // 1) Merriam-Webster
+        try {
+            const doc = await fetchHTML(`https://www.merriam-webster.com/dictionary/${encodeURIComponent(word)}`);
+            if (doc) {
+                const defs = doc.querySelectorAll('span.dtText');
+                if (defs.length > 0) {
+                    let text = '';
+                    let idx = 1;
+                    defs.forEach(d => {
+                        if (idx <= 4) {
+                            let clean = d.textContent.trim().replace(/^:\s*/, '');
+                            if (clean) text += `${idx}. ${clean}\n`;
+                            idx++;
+                        }
+                    });
+                    if (text) { resultText = text.trim(); sourceName = 'Merriam-Webster'; }
+                }
+            }
+        } catch {}
+
+        // 2) Dictionary.com
+        if (!resultText) {
+            try {
+                const doc = await fetchHTML(`https://www.dictionary.com/browse/${encodeURIComponent(word)}`);
+                if (doc) {
+                    const defs = doc.querySelectorAll('[data-definition-number], .one-click-content');
+                    if (defs.length > 0) {
+                        let text = '';
+                        let idx = 1;
+                        defs.forEach(d => {
+                            if (idx <= 4) {
+                                let clean = d.textContent.trim();
+                                if (clean && clean.length > 3 && !clean.includes('Dictionary.com')) {
+                                    text += `${idx}. ${clean}\n`;
+                                    idx++;
+                                }
+                            }
+                        });
+                        if (text) { resultText = text.trim(); sourceName = 'Dictionary.com'; }
+                    }
+                }
+            } catch {}
+        }
+
+        // 3) Wiktionary API (EN) - official robust fallback
+        if (!resultText) {
+            const wikRes = await fetchWiktionaryAPI(word, 'en');
+            if (wikRes) {
+                resultText = wikRes.text;
+                sourceName = wikRes.source;
+            }
+        }
+
+        // 4) Cambridge Dictionary
+        if (!resultText) {
+            try {
+                const doc = await fetchHTML(`https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(word)}`);
+                if (doc) {
+                    const defs = doc.querySelectorAll('div.def.ddef_d.db');
+                    if (defs.length > 0) {
+                        let text = '';
+                        let idx = 1;
+                        defs.forEach(d => {
+                            if (idx <= 4) {
+                                let clean = d.textContent.trim();
+                                if (clean) text += `${idx}. ${clean}\n`;
+                                idx++;
+                            }
+                        });
+                        if (text) { resultText = text.trim(); sourceName = 'Cambridge'; }
+                    }
+                }
+            } catch {}
+        }
+
+        // 5) Wikipedia summary (EN)
+        if (!resultText) {
+            try {
+                const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(word)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.extract) { resultText = data.extract; sourceName = 'Wikipedia (EN)'; }
+                }
+            } catch {}
+        }
+
+        // 6) Ultimate fallback: API Dictionary
+        if (!resultText) {
+            try {
+                const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const definition = data[0]?.meanings[0]?.definitions[0]?.definition;
+                    if (definition) { resultText = definition; sourceName = 'API Dictionary'; }
+                }
+            } catch {}
+        }
+
+        return resultText ? { text: resultText, source: sourceName } : null;
+    }
+
+    async function searchSpanishDictionaries(word) {
+        let resultText = '';
+        let sourceName = '';
+
+        // 1) RAE (DLE) - absolute gold standard for Spanish
+        try {
+            const doc = await fetchHTML(`https://dle.rae.es/${encodeURIComponent(word)}`);
+            if (doc) {
+                const articles = doc.querySelectorAll('article');
+                if (articles.length > 0) {
+                    let text = '';
+                    let idx = 1;
+                    articles.forEach(article => {
+                        const paragraphs = article.querySelectorAll('p.a, p.b, p.j, p.m, li.j, li.a, li.b, li.m');
+                        paragraphs.forEach(p => {
+                            let clean = p.textContent.trim();
+                            if (clean) {
+                                if (/^\d+\./.test(clean)) {
+                                    text += `${clean}\n`;
+                                } else {
+                                    text += `${idx}. ${clean}\n`;
+                                    idx++;
+                                }
+                            }
+                        });
+                    });
+                    if (text) { resultText = text.trim(); sourceName = 'Real Academia Española'; }
+                }
+            }
+        } catch {}
+
+        // 2) Wiktionary API (ES) - robust fallback with all definitions
+        if (!resultText) {
+            const wikRes = await fetchWiktionaryAPI(word, 'es');
+            if (wikRes) {
+                resultText = wikRes.text;
+                sourceName = wikRes.source;
+            }
+        }
+
+        // 3) WordReference
+        try {
+            const doc = await fetchHTML(`https://www.wordreference.com/definicion/${encodeURIComponent(word)}`);
+            if (doc) {
+                const bloques = doc.querySelectorAll('ol.entry');
+                if (bloques.length > 0) {
+                    let text = '';
+                    let idx = 1;
+                    bloques.forEach(bloque => {
+                        bloque.querySelectorAll('li').forEach(li => {
+                            let clean = li.textContent.trim();
+                            if (clean) text += `${idx}. ${clean}\n`;
+                            idx++;
+                        });
+                    });
+                    if (text) { resultText = text.trim(); sourceName = 'WordReference'; }
+                }
+            }
+        } catch {}
+
+        // 4) The Free Dictionary (ES)
+        if (!resultText) {
+            try {
+                const doc = await fetchHTML(`https://es.thefreedictionary.com/${encodeURIComponent(word)}`);
+                if (doc) {
+                    const container = doc.getElementById('Definition');
+                    if (container) {
+                        let defs = container.querySelectorAll('div.ds-list, div.ds-single, div.runseg');
+                        if (defs.length === 0) defs = container.querySelectorAll('div.pseg');
+                        let text = '';
+                        let idx = 1;
+                        defs.forEach(div => {
+                            let clean = div.textContent.trim();
+                            if (clean.length > 5) { text += `${idx}. ${clean}\n`; idx++; }
+                        });
+                        if (text) { resultText = text.trim(); sourceName = 'The Free Dictionary'; }
+                    }
+                }
+            } catch {}
+        }
+
+        // 5) Wikipedia summary (ES)
+        if (!resultText) {
+            try {
+                const res = await fetch(`https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(word)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.extract) { resultText = `(Wikipedia) ${data.extract}`; sourceName = 'Wikipedia (ES)'; }
+                }
+            } catch {}
+        }
+
+        return resultText ? { text: resultText, source: sourceName } : null;
+    }
+
+    async function fetchWiktionaryAPI(word, lang) {
+        if (lang === 'es') {
+            try {
+                // Wiktionary Action API (origin=* allows direct CORS from browser without proxy)
+                const url = `https://es.wiktionary.org/w/api.php?action=parse&page=${encodeURIComponent(word)}&prop=text&format=json&origin=*`;
+                const res = await fetch(url);
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (!data.parse || !data.parse.text) return null;
+                
+                const html = data.parse.text['*'];
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                
+                const output = doc.querySelector('.mw-parser-output');
+                if (!output) return null;
+                
+                const esHeading = doc.getElementById('Español');
+                if (!esHeading) return null;
+                
+                let esSectionParent = esHeading;
+                while (esSectionParent && esSectionParent.parentElement !== output) {
+                    esSectionParent = esSectionParent.parentElement;
+                }
+                
+                const definitions = [];
+                let current = esSectionParent.nextElementSibling;
+                let idx = 1;
+                
+                while (current) {
+                    // Stop if we hit another H2 section (other language)
+                    if (current.tagName === 'H2' || (current.tagName === 'DIV' && current.classList.contains('mw-heading2'))) {
+                        break;
+                    }
+                    
+                    if (current.tagName === 'DL') {
+                        const dds = current.querySelectorAll('dd');
+                        dds.forEach(dd => {
+                            // Clone to avoid modifying the original doc, and remove sub-lists (like examples)
+                            const clone = dd.cloneNode(true);
+                            const sublists = clone.querySelectorAll('ul, ol, dl');
+                            sublists.forEach(sl => sl.remove());
+                            
+                            let text = clone.textContent.trim();
+                            if (text) {
+                                // Remove footnotes
+                                text = text.replace(/\[\d+\]/g, '').trim();
+                                
+                                // Skip obvious headers/labels
+                                const lower = text.toLowerCase();
+                                if (lower.startsWith('uso:') || lower.startsWith('ejemplo:') || lower.startsWith('sinónimos:')) return;
+                                
+                                if (text.length > 2) {
+                                    definitions.push(`${idx}. ${text}`);
+                                    idx++;
+                                }
+                            }
+                        });
+                    }
+                    current = current.nextElementSibling;
+                }
+                
+                return definitions.length > 0 ? { text: definitions.join('\n'), source: 'Wikcionario' } : null;
+            } catch { return null; }
+        } else {
+            // Keep REST API for English since it is fully supported and implemented
+            try {
+                const res = await fetch(`https://${lang}.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`);
+                if (!res.ok) return null;
+                const data = await res.json();
+                
+                const keys = Object.keys(data);
+                if (keys.length === 0) return null;
+                
+                let definitionsArray = data[lang] || data[keys[0]];
+                if (!Array.isArray(definitionsArray) || definitionsArray.length === 0) return null;
+                
+                let text = '';
+                let idx = 1;
+                for (const section of definitionsArray) {
+                    for (const defObj of section.definitions || []) {
+                        let clean = defObj.definition.replace(/<[^>]*>/g, '').trim();
+                        if (clean.length > 2) {
+                            text += `${idx}. ${clean}\n`;
+                            idx++;
+                        }
+                    }
+                }
+                return text ? { text: text.trim(), source: 'Wikcionario' } : null;
+            } catch { return null; }
+        }
+    }
+
+    async function translate(text, from, to) {
+        try {
+            const q = text.substring(0, 500);
+            const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${from}|${to}`);
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (data.responseData?.translatedText) {
+                let t = data.responseData.translatedText;
+                if (t === t.toUpperCase() && t.length < 50) {
+                    t = t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+                }
+                return t;
+            }
+        } catch {}
+        return null;
+    }
+
+    function detectLanguage(text) {
+        if (/[áéíóúñü¿¡]/i.test(text)) return 'es';
+        if (/\b(el|la|los|las|un|una|de|del|en|que|es|por|con|para|como|pero|más|no|sí|muy|también|hasta|desde|sobre|entre|porque|aunque|sin|cada|todo)\b/i.test(text)) return 'es';
+        return 'en';
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SEARCH CONTROL
+       ═══════════════════════════════════════════════════════ */
+    async function handleSearch() {
+        const input = document.getElementById('searchInput');
+        const word = input.value.trim();
+        if (!word) return;
+
+        const btn = document.getElementById('searchBtn');
+        btn.classList.add('loading');
+        btn.textContent = '';
+        btn.disabled = true;
+
+        let lang = currentLang;
+        if (lang === 'auto') lang = detectLanguage(word);
+
+        const words = getWords();
+        const existing = words.find(w => w.word.toLowerCase() === word.toLowerCase() && w.lang === lang);
+        if (existing) {
+            incrementSearch(word, lang);
+            showResult(existing, true);
+            btn.classList.remove('loading');
+            btn.textContent = 'Buscar';
+            btn.disabled = false;
+            showToast(`📈 Encontrada en base de datos. Búsquedas: ${(existing.searchCount || 0) + 1}`, 'info');
+            return;
+        }
+
+        try {
+            if (dbType === 'spanish') {
+                const searchRes = await searchSpanishDictionaries(word);
+                let definitionText = '';
+                let source = 'Manual';
+
+                if (searchRes) {
+                    definitionText = searchRes.text;
+                    source = searchRes.source;
+                }
+
+                const entry = { word, lang: 'es', definitionText, tag: getLastTag(), source };
+                showResult(entry, false);
+            } else {
+                const searchRes = await searchEnglishDictionaries(word);
+                let definitionText = '';
+                let source = 'Manual';
+
+                if (searchRes) {
+                    definitionText = searchRes.text;
+                    source = searchRes.source;
+                }
+
+                const translatedWord = await translate(word, 'en', 'es');
+                let translatedDef = '';
+                if (definitionText) {
+                    translatedDef = await translate(definitionText.substring(0, 350), 'en', 'es');
+                }
+
+                const entry = {
+                    word, lang: 'en', definitionText,
+                    translatedWord: translatedWord || '',
+                    translatedDef: translatedDef || '',
+                    tag: getLastTag(), source
+                };
+
+                showResult(entry, false);
+            }
+        } catch (err) {
+            showToast('❌ Error al buscar definición', 'error');
+            console.error(err);
+        }
+
+        btn.classList.remove('loading');
+        btn.textContent = 'Buscar';
+        btn.disabled = false;
+    }
+
+    function getLastTag() {
+        const w = getWords();
+        return (w.length > 0 && w[0].tag) ? w[0].tag : '';
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       RESULT DISPLAY & SAVE
+       ═══════════════════════════════════════════════════════ */
+    function showResult(entry, alreadySaved) {
+        const area = document.getElementById('resultArea');
+        const isBilingual = dbType === 'english';
+
+        let innerHTML = `
+            <div class="result-card">
+                <div class="result-header">
+                    <div>
+                        <span class="result-word">${esc(entry.word)}</span>
+                        ${entry.source ? `<span class="result-badge source">${esc(entry.source)}</span>` : ''}
+                    </div>
+                    <span class="result-badge">${dbType === 'spanish' ? 'Español' : 'English'}</span>
+                </div>
+                <div class="result-body">
+                    <div class="translation-field">
+                        <label>${isBilingual ? 'Definición (EN)' : 'Significado / Definición'}</label>
+                        <textarea class="translation-value" style="min-height:100px;resize:vertical;" id="defTextInput">${esc(entry.definitionText || '')}</textarea>
+                    </div>
+                </div>
+        `;
+
+        if (isBilingual) {
+            innerHTML += `
+                <div class="translation-panel">
+                    <div class="translation-field">
+                        <label>Traducción de la palabra (ES)</label>
+                        <input type="text" class="translation-value" id="transWordInput" value="${esc(entry.translatedWord || '')}">
+                    </div>
+                    <div class="translation-field">
+                        <label>Definición Traducida (ES)</label>
+                        <textarea class="translation-value" style="min-height:80px;resize:vertical;" id="transDefInput">${esc(entry.translatedDef || '')}</textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        innerHTML += `
+                <div class="result-actions">
+                    <input type="text" class="tag-input" id="resultTag" value="${esc(entry.tag || '')}" placeholder="📎 Etiqueta (ej: Libro, Tema...)">
+                    <button class="action-btn btn-save ${alreadySaved ? 'saved' : ''}" id="saveBtn" onclick="saveCurrentResult()">
+                        ${alreadySaved ? '✅ Actualizado' : '💾 Guardar'}
+                    </button>
+                </div>
+            </div>
+        `;
+
+        area.innerHTML = innerHTML;
+        window._currentResult = entry;
+        area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function saveCurrentResult() {
+        const entry = window._currentResult;
+        if (!entry) return;
+
+        entry.definitionText = document.getElementById('defTextInput').value.trim();
+        entry.tag = document.getElementById('resultTag').value.trim();
+
+        if (dbType === 'english') {
+            entry.translatedWord = document.getElementById('transWordInput').value.trim();
+            entry.translatedDef = document.getElementById('transDefInput').value.trim();
+        }
+
+        addWord(entry);
+        const saveBtn = document.getElementById('saveBtn');
+        saveBtn.classList.add('saved');
+        saveBtn.innerHTML = '✅ Guardado';
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       GLOSSARY LIST DISPLAY
+       ═══════════════════════════════════════════════════════ */
+    function renderWordList() {
+        const list = document.getElementById('wordList');
+        const filterText = document.getElementById('filterInput').value.toLowerCase();
+        const filterTag = document.getElementById('filterTag').value;
+        const filterLang = document.getElementById('filterLang').value;
+
+        let words = getWords();
+
+        if (filterText) words = words.filter(w =>
+            w.word.toLowerCase().includes(filterText) ||
+            (w.translatedWord?.toLowerCase() || '').includes(filterText) ||
+            (w.definitionText?.toLowerCase() || '').includes(filterText));
+        if (filterTag) words = words.filter(w => w.tag === filterTag);
+        if (filterLang) words = words.filter(w => w.lang === filterLang);
+
+        document.getElementById('listCount').textContent = words.length;
+
+        if (words.length === 0) {
+            list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📖</div><div class="empty-state-text">${filterText || filterTag || filterLang ? 'No se encontraron palabras.' : 'Tu glosario está vacío.'}</div></div>`;
+            document.getElementById('pagination').innerHTML = '';
+            return;
+        }
+
+        const totalPages = Math.ceil(words.length / ITEMS_PER_PAGE);
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * ITEMS_PER_PAGE;
+        const page = words.slice(start, start + ITEMS_PER_PAGE);
+
+        list.innerHTML = page.map(w => `
+            <div class="word-item" onclick="showWordDetail('${w.id}')">
+                <div class="word-item-text">
+                    <div class="word-item-word">${w.lang === 'en' ? '🇬🇧' : '🇪🇸'} ${esc(w.word)}</div>
+                    <div class="word-item-translation">${esc(w.translatedWord || w.definitionText?.substring(0, 70) || '—')}</div>
+                </div>
+                <div class="word-item-meta">
+                    ${w.tag ? `<span class="word-item-tag">${esc(w.tag)}</span>` : ''}
+                    <span class="word-item-count">×${w.searchCount || 1}</span>
+                    <button class="word-item-delete" onclick="event.stopPropagation();openDeleteModal('${w.id}','${esc(w.word)}')" title="Eliminar">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+
+        const pag = document.getElementById('pagination');
+        pag.innerHTML = totalPages > 1 ? `
+            <button class="pagination-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>← Anterior</button>
+            <span class="pagination-info">${currentPage} / ${totalPages}</span>
+            <button class="pagination-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Siguiente →</button>
+        ` : '';
+    }
+
+    function changePage(p) { currentPage = p; renderWordList(); document.querySelector('.section-title').scrollIntoView({ behavior: 'smooth' }); }
+
+    function showWordDetail(id) {
+        const w = getWords().find(x => x.id === id);
+        if (w) { showResult(w, true); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       ANKI EXPORT
+       ═══════════════════════════════════════════════════════ */
+    function exportAnki() {
+        const words = getWords();
+        if (words.length === 0) { showToast('📭 No hay palabras', 'warning'); return; }
+
+        let headers = [];
+        let rows = [];
+
+        if (dbType === 'spanish') {
+            // Anki-ready columns: Frente (Word), Reverso (Definition), Etiquetas (Tag)
+            headers = ['Frente', 'Reverso', 'Etiquetas'];
+            rows = words.map(w => [
+                csvEsc(w.word || ''),
+                csvEsc(w.definitionText || ''),
+                csvEsc(w.tag || 'Vocabulario')
+            ]);
+        } else {
+            // English mode: Word (EN), Word (ES), Meaning (EN), Meaning (ES), Tags
+            headers = ['Word (EN)', 'Word (ES)', 'Meaning (EN)', 'Meaning (ES)', 'Tags'];
+            rows = words.map(w => [
+                csvEsc(w.word || ''),
+                csvEsc(w.translatedWord || ''),
+                csvEsc(w.definitionText || ''),
+                csvEsc(w.translatedDef || ''),
+                csvEsc(w.tag || 'Vocabulario')
+            ]);
+        }
+
+        const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        downloadFile('\uFEFF' + csvContent, `Vocabulario_Anki_${dateStr()}.csv`, 'text/csv;charset=utf-8');
+        showToast(`📤 ${words.length} tarjetas exportadas en CSV para Anki`, 'success');
+    }
+
+    function exportJSON() {
+        const words = getWords();
+        downloadFile(JSON.stringify(words, null, 2), `Vocabulario_backup_${dateStr()}.json`, 'application/json');
+        showToast(`🔧 Backup (${words.length} palabras)`, 'success');
+    }
+
+    document.getElementById('jsonImportInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            try {
+                const imported = JSON.parse(ev.target.result);
+                if (!Array.isArray(imported)) throw new Error();
+                const existing = getWords();
+                let added = 0;
+                for (const item of imported) {
+                    if (!item.word) continue;
+                    if (!existing.find(w => w.word.toLowerCase() === item.word.toLowerCase() && w.lang === item.lang)) {
+                        if (!item.id) item.id = genId();
+                        existing.push(item);
+                        added++;
+                    }
+                }
+                saveWords(existing);
+                renderWordList();
+                showToast(`📂 ${added} palabras restauradas`, 'success');
+            } catch { showToast('❌ Error leyendo JSON', 'error'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
+    /* ═══════════════════════════════════════════════════════
+       COLAB CSV IMPORT
+       ═══════════════════════════════════════════════════════ */
+    function openImportModal() { document.getElementById('importModal').classList.add('active'); }
+    function closeImportModal() { document.getElementById('importModal').classList.remove('active'); }
+
+    function triggerImport(type) {
+        importType = type;
+        closeImportModal();
+        document.getElementById('csvFileInput').click();
+    }
+
+    document.getElementById('csvFileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            try {
+                // Remove UTF-8 BOM if present, and remove carriage returns (\r)
+                const cleanText = ev.target.result.replace(/^\uFEFF/, '').replace(/\r/g, '');
+                
+                // Get the first line to detect separator
+                const firstLine = cleanText.split('\n')[0];
+                const separator = detectSeparator(firstLine);
+                
+                // Parse CSV rows respecting double-quoted multiline cells
+                const parsedRows = parseCSV(cleanText, separator);
+                if (parsedRows.length < 2) throw new Error('CSV vacío o sin registros');
+                
+                const headers = parsedRows[0].map(h => h.trim());
+                const existing = getWords();
+                let added = 0;
+
+                if (importType === 'english' || headers.includes('Word (EN)')) {
+                    setDbType('english');
+                } else {
+                    setDbType('spanish');
+                }
+
+                for (let i = 1; i < parsedRows.length; i++) {
+                    const vals = parsedRows[i];
+                    if (vals.length === 0 || (vals.length === 1 && !vals[0])) continue;
+                    
+                    const row = {};
+                    headers.forEach((h, idx) => {
+                        if (h) row[h] = (vals[idx] || '').trim();
+                    });
+
+                    let entry = null;
+
+                    if (dbType === 'english') {
+                        const word = row['Word (EN)'] || vals[0];
+                        if (!word) continue;
+                        entry = {
+                            word, lang: 'en',
+                            translatedWord: row['Word (ES)'] || vals[1] || '',
+                            definitionText: row['Meaning (EN)'] || vals[2] || '',
+                            translatedDef: row['Meaning (ES)'] || vals[3] || '',
+                            tag: row['Tag/Book'] || vals[4] || 'SinEtiqueta',
+                            searchCount: parseInt(row['Search Count'] || vals[5]) || 0,
+                            source: 'Colab CSV'
+                        };
+                    } else {
+                        const word = row['Palabra o frase'] || vals[0];
+                        if (!word) continue;
+                        entry = {
+                            word, lang: 'es',
+                            definitionText: row['Significado'] || vals[1] || '',
+                            tag: row['Etiqueta/Libro'] || vals[2] || 'SinEtiqueta',
+                            searchCount: parseInt(row['Contador de búsquedas'] || vals[3]) || 0,
+                            source: 'Colab CSV'
+                        };
+                    }
+
+                    if (entry && !existing.find(w => w.word.toLowerCase() === entry.word.toLowerCase() && w.lang === entry.lang)) {
+                        entry.id = genId() + i;
+                        entry.createdAt = Date.now();
+                        entry.updatedAt = Date.now();
+                        existing.push(entry);
+                        added++;
+                    }
+                }
+
+                saveWords(existing);
+                renderWordList();
+                showToast(`📥 ${added} palabras cargadas`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('❌ Error leyendo CSV: ' + err.message, 'error');
+            }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+    });
+
+    function detectSeparator(firstLine) {
+        const commas = (firstLine.match(/,/g) || []).length;
+        const semicolons = (firstLine.match(/;/g) || []).length;
+        const tabs = (firstLine.match(/\t/g) || []).length;
+        
+        if (semicolons > commas && semicolons > tabs) return ';';
+        if (tabs > commas && tabs > semicolons) return '\t';
+        return ',';
+    }
+
+    function parseCSV(text, separator = ',') {
+        const rows = [];
+        let row = [];
+        let cur = '';
+        let inQ = false;
+        
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            
+            if (inQ) {
+                if (c === '"') {
+                    if (i + 1 < text.length && text[i + 1] === '"') {
+                        cur += '"';
+                        i++;
+                    } else {
+                        inQ = false;
+                    }
+                } else {
+                    cur += c;
+                }
+            } else {
+                if (c === '"') {
+                    inQ = true;
+                } else if (c === separator) {
+                    row.push(cur);
+                    cur = '';
+                } else if (c === '\n') {
+                    row.push(cur);
+                    rows.push(row);
+                    row = [];
+                    cur = '';
+                } else {
+                    cur += c;
+                }
+            }
+        }
+        if (cur !== '' || row.length > 0) {
+            row.push(cur);
+            rows.push(row);
+        }
+        return rows;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       UTILITIES
+       ═══════════════════════════════════════════════════════ */
+    function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function csvEsc(s) { return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+    function downloadFile(c, f, t) { const b = new Blob([c], { type: t }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = f; a.click(); URL.revokeObjectURL(u); }
+    function dateStr() { return new Date().toISOString().split('T')[0]; }
+
+    /* ═══════════════════════════════════════════════════════
+       STATS & UI UPDATES
+       ═══════════════════════════════════════════════════════ */
+    function updateStats() {
+        const words = getWords();
+        document.getElementById('statTotal').textContent = words.length;
+        document.getElementById('statTags').textContent = new Set(words.map(w => w.tag).filter(Boolean)).size;
+        document.getElementById('statSearches').textContent = words.reduce((s, w) => s + (w.searchCount || 0), 0);
+    }
+
+    function updateTagFilter() {
+        const tags = [...new Set(getWords().map(w => w.tag).filter(Boolean))].sort();
+        const sel = document.getElementById('filterTag');
+        const v = sel.value;
+        sel.innerHTML = '<option value="">Todas las etiquetas</option>' + tags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        sel.value = v;
+    }
+
+    function setLang(lang) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-chip').forEach(c => c.classList.toggle('active', c.dataset.lang === lang));
+    }
+
+    function openDeleteModal(id, word) {
+        deleteTarget = id;
+        document.getElementById('deleteWordName').textContent = word;
+        document.getElementById('deleteModal').classList.add('active');
+    }
+
+    function closeDeleteModal() { deleteTarget = null; document.getElementById('deleteModal').classList.remove('active'); }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => { if (deleteTarget) { deleteWord(deleteTarget); closeDeleteModal(); } });
+
+    function showToast(msg, type = 'info') {
+        const c = document.getElementById('toastContainer');
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.textContent = msg;
+        c.appendChild(t);
+        setTimeout(() => { t.style.animation = 'toastOut 0.3s ease forwards'; setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } });
+
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+
+    // Init UI with correct DB type badge & unlink button status
+    setDbType(dbType);
+    </script>
+</body>
+</html>
